@@ -12,7 +12,8 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fuse">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <script>try{if(localStorage.getItem("mecha:cb")==="1")document.documentElement.classList.add("cb")}catch(e){}</script>
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
   <!-- Gráficos del juego -->
@@ -263,6 +264,11 @@
       <div><span class="ico">💥</span><span class="lbl">3–6</span></div>
       <div><span class="ico">🔥</span><span class="lbl">7 o más</span></div>
     </div>
+    <h3 class="section">Ajustes</h3>
+    <label class="setting">
+      <span><b>Modo daltónico</b><small>Colores que se distinguen mejor y el número de carga en cada bomba.</small></span>
+      <span class="switch"><input type="checkbox" id="opt-cb" role="switch"><span></span></span>
+    </label>
     <button class="btn primary wide" data-close>¡A jugar!</button>
   </dialog>
 
@@ -315,6 +321,6 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script type="module" src="js/app.js?v=23"></script>
+  <script type="module" src="js/app.js?v=24"></script>
 </body>
 </html>

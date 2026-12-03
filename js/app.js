@@ -64,6 +64,14 @@ const SPARK_COLORS = {
   3: { core: '#ffe9e2', a: '#ff9a80', b: '#ff3b1f', glow: '#ff5233' },
   4: { core: '#ffffff', a: '#ffd23f', b: '#ff3b1f', glow: '#ff7a1a' },
 };
+// Modo daltónico: chispas azuladas, amarillas y magenta, como las casillas.
+const SPARK_COLORS_CB = {
+  1: { core: '#ffffff', a: '#e3f0ff', b: '#7db7f0', glow: '#9cc9f5' },
+  2: { core: '#fffbe0', a: '#ffe866', b: '#f2c200', glow: '#f7d64a' },
+  3: { core: '#ffe6f4', a: '#f39acb', b: '#c2398f', glow: '#d65aa6' },
+  4: SPARK_COLORS[4],
+};
+const colorBlind = () => document.documentElement.classList.contains('cb');
 const SPARK_RAYS = { 1: 12, 2: 14, 3: 16, 4: 18 };  // rayos de la bengala
 const SPARKS = { 1: 4, 2: 6, 3: 8, 4: 10 };   // chispitas sueltas
 
@@ -71,7 +79,7 @@ const SPARKS = { 1: 4, 2: 6, 3: 8, 4: 10 };   // chispitas sueltas
 // ningún navegador, Safari incluido.
 function sparkSVG(v, x, y) {
   const lvl = Math.min(v, 4);
-  const c = SPARK_COLORS[lvl];
+  const c = (colorBlind() ? SPARK_COLORS_CB : SPARK_COLORS)[lvl];
   const f = (n) => n.toFixed(1);
   const pt = (ang, r) => [f(x + Math.cos(ang) * r), f(y + Math.sin(ang) * r)];
   let out = `<g class="sparkler">` +
@@ -191,7 +199,8 @@ function paintCell(el, v, i) {
     el.innerHTML = '<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><use href="#scorch"/></svg>';
     el.setAttribute('aria-label', 'Vacía');
   } else {
-    el.innerHTML = underLayer(v) + bombSVG(v) + overLayer(v) + (charge < 4 ? pips(charge) : '');
+    el.innerHTML = underLayer(v) + bombSVG(v) + overLayer(v) +
+      (charge < 4 ? pips(charge) + `<span class="charge-num" aria-hidden="true">${charge}</span>` : '');
     el.setAttribute('aria-label', describe(v));
   }
   el.disabled = !(v > 0);
@@ -617,7 +626,8 @@ function toast(msg) {
 /* ---------- Ayuda: mini casillas ilustradas ---------- */
 function fillHelp() {
   for (const m of document.querySelectorAll('.mini')) {
-    if (m.classList.contains('burst')) {
+    if (m.classList.contains('burst') || m.dataset.burst) {
+      m.dataset.burst = '1'; // fillHelp se vuelve a llamar al cambiar el modo daltónico
       m.className = 'mini cell v3';
       m.innerHTML = '<svg class="art" viewBox="0 0 100 100"><use href="#burst"/></svg>';
       continue;
@@ -674,6 +684,19 @@ try {
     localStorage.setItem('mecha:seen-help', '1');
   }
 } catch {}
+
+/* ---------- Modo daltónico ---------- */
+const optCb = $('opt-cb');
+optCb.checked = colorBlind();
+optCb.addEventListener('change', () => {
+  document.documentElement.classList.toggle('cb', optCb.checked);
+  try { localStorage.setItem('mecha:cb', optCb.checked ? '1' : '0'); } catch {}
+  // repinta todo con los colores nuevos (sin perder la partida)
+  render(state.board);
+  fillHelp();
+  if (!els.map.hidden) renderMap();
+  for (const g of document.querySelectorAll('.logo-spark')) g.innerHTML = sparkSVG(2, 54, 14);
+});
 
 // Pestaña inicial: Niveles hasta terminar el primer capítulo (hace de tutorial);
 // después, el reto diario si aún no se ha hecho hoy y, si ya está hecho, Niveles.
